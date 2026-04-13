@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mexicano Padel</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #13131a;
+    --surface2: #1c1c28;
+    --accent: #e8ff47;
+    --accent2: #ff6b35;
+    --text: #f0f0f5;
+    --muted: #6b6b80;
+    --border: #2a2a3a;
+    --green: #4eff91;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; overflow-x: hidden; }
+  .screen { display: none; }
+  .screen.active { display: flex; flex-direction: column; min-height: 100vh; }
+
+  /* SETUP */
+  #setup { align-items: center; justify-content: center; padding: 40px 20px; background: radial-gradient(ellipse at 50% 0%, #1a1a2e 0%, var(--bg) 70%); }
+  .setup-container { width: 100%; max-width: 700px; }
+  .logo { font-family: 'Bebas Neue', sans-serif; font-size: clamp(48px, 8vw, 80px); letter-spacing: 4px; line-height: 1; margin-bottom: 4px; }
+  .logo span { color: var(--accent); }
+  .subtitle { color: var(--muted); font-size: 14px; letter-spacing: 3px; text-transform: uppercase; margin-bottom: 40px; }
+  .section-label { font-size: 11px; letter-spacing: 3px; text-transform: uppercase; color: var(--muted); margin-bottom: 12px; }
+  .players-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 32px; }
+  .player-num { font-size: 10px; color: var(--muted); margin-bottom: 4px; letter-spacing: 1px; }
+  .player-input { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; color: var(--text); font-family: 'DM Sans', sans-serif; font-size: 14px; width: 100%; transition: border-color 0.2s; outline: none; }
+  .player-input:focus { border-color: var(--accent); }
+  .player-input::placeholder { color: var(--muted); }
+  .settings-row { display: flex; gap: 16px; margin-bottom: 32px; }
+  .setting-box { flex: 1; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 16px; }
+  .setting-box label { display: block; font-size: 11px; color: var(--muted); letter-spacing: 2px; text-transform: uppercase; margin-bottom: 8px; }
+  .setting-box input[type=number] { background: var(--bg); border: 1px solid var(--border); border-radius: 6px; color: var(--text); font-family: 'DM Sans', sans-serif; font-size: 15px; padding: 8px 12px; width: 100%; outline: none; }
+  .btn-start { width: 100%; padding: 18px; background: var(--accent); color: #000; border: none; border-radius: 10px; font-family: 'Bebas Neue', sans-serif; font-size: 24px; letter-spacing: 3px; cursor: pointer; transition: transform 0.15s, opacity 0.15s; }
+  .btn-start:hover { transform: translateY(-2px); opacity: 0.9; }
+
+  /* TV */
+  #tv { background: var(--bg); padding: 0; }
+  .tv-header { display: flex; align-items: center; justify-content: space-between; padding: 20px 40px; background: var(--surface); border-bottom: 2px solid var(--accent); }
+  .tv-logo { font-family: 'Bebas Neue', sans-serif; font-size: 42px; letter-spacing: 4px; color: var(--accent); }
+  .tv-round-badge { background: var(--accent); color: #000; font-family: 'Bebas Neue', sans-serif; font-size: 28px; letter-spacing: 2px; padding: 8px 24px; border-radius: 6px; }
+  .tv-clock-bar { background: #000; border-bottom: 2px solid var(--accent); height: 50vh; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .tv-clock { font-family: 'Bebas Neue', sans-serif; font-size: clamp(80px, 18vw, 220px); letter-spacing: 12px; color: var(--accent); line-height: 1; }
+  .tv-body { display: grid; grid-template-columns: 1fr 1.4fr; gap: 0; flex: 1; height: calc(50vh - 84px); }
+  .tv-standings { padding: 24px 24px 24px 40px; border-right: 1px solid var(--border); overflow-y: hidden; }
+
+  .tv-standings { padding: 24px 24px 24px 40px; border-right: 1px solid var(--border); overflow-y: auto; }
+  .tv-section-title { font-family: 'Bebas Neue', sans-serif; font-size: 18px; letter-spacing: 4px; color: var(--muted); margin-bottom: 10px; }
+  .standings-header { display: flex; align-items: center; gap: 14px; padding: 4px 14px; margin-bottom: 4px; }
+  .sh-pos { width: 32px; }
+  .sh-name { flex: 1; font-size: 10px; letter-spacing: 2px; color: var(--muted); text-transform: uppercase; }
+  .sh-col { font-size: 10px; letter-spacing: 2px; color: var(--muted); text-transform: uppercase; min-width: 44px; text-align: right; }
+  .standing-row { display: flex; align-items: center; gap: 14px; padding: 9px 14px; border-radius: 8px; margin-bottom: 5px; border-left: 3px solid transparent; }
+  .standing-row.rank-1 { background: rgba(232,255,71,0.12); border-left-color: var(--accent); }
+  .standing-row.rank-2 { background: rgba(232,255,71,0.07); border-left-color: rgba(232,255,71,0.5); }
+  .standing-row.rank-3 { background: rgba(232,255,71,0.04); border-left-color: rgba(232,255,71,0.25); }
+  .s-pos { font-family: 'Bebas Neue', sans-serif; font-size: 26px; color: var(--muted); width: 32px; text-align: center; }
+  .standing-row.rank-1 .s-pos { color: var(--accent); }
+  .s-name { flex: 1; font-size: 17px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .s-wins { font-family: 'Bebas Neue', sans-serif; font-size: 22px; color: var(--accent); min-width: 44px; text-align: right; }
+  .s-games { font-family: 'Bebas Neue', sans-serif; font-size: 22px; color: var(--muted); min-width: 44px; text-align: right; }
+  .tv-courts { padding: 24px 40px 24px 24px; display: flex; flex-direction: column; gap: 12px; }
+  .court-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 18px; flex: 1; display: flex; flex-direction: column; justify-content: center; }
+  .court-label { font-size: 11px; letter-spacing: 3px; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+  .court-matchup { display: flex; align-items: center; gap: 10px; }
+  .court-team { flex: 1; text-align: center; }
+  .team-names { font-size: clamp(13px, 1.6vw, 17px); font-weight: 600; line-height: 1.35; }
+  .court-center { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 90px; }
+  .court-vs { font-family: 'Bebas Neue', sans-serif; font-size: 18px; color: var(--muted); }
+  .court-score-tv { font-family: 'Bebas Neue', sans-serif; font-size: 30px; letter-spacing: 3px; text-align: center; }
+  .court-score-tv.win { color: var(--accent); }
+  .court-score-tv.draw { color: var(--accent2); }
+  .court-score-tv.pending { color: var(--border); font-size: 16px; letter-spacing: 1px; }
+  .court-status { font-size: 10px; letter-spacing: 2px; color: var(--green); text-transform: uppercase; margin-top: 6px; text-align: center; }
+  .court-status.done { color: var(--muted); }
+
+  /* ADMIN */
+  #admin { background: var(--bg); padding-bottom: 80px; }
+  .admin-header { background: var(--surface); border-bottom: 2px solid var(--accent); padding: 16px 20px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 100; }
+  .admin-title { font-family: 'Bebas Neue', sans-serif; font-size: 26px; letter-spacing: 3px; color: var(--accent); }
+  .admin-round { font-size: 13px; color: var(--muted); }
+  .admin-body { padding: 16px; }
+  .match-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 12px; }
+  .match-court-label { font-size: 11px; letter-spacing: 3px; text-transform: uppercase; color: var(--muted); margin-bottom: 12px; }
+  .match-teams-row { display: flex; align-items: center; gap: 8px; margin-bottom: 14px; }
+  .match-team-block { flex: 1; text-align: center; }
+  .match-team-names { font-size: 14px; font-weight: 600; line-height: 1.4; }
+  .match-team-stats { font-size: 11px; color: var(--muted); margin-top: 4px; }
+  .match-vs { font-family: 'Bebas Neue', sans-serif; font-size: 18px; color: var(--muted); flex-shrink: 0; }
+  .score-options { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+  .score-btn-opt { padding: 12px 4px; border-radius: 8px; border: 2px solid var(--border); background: var(--surface2); color: var(--text); font-family: 'Bebas Neue', sans-serif; font-size: 18px; letter-spacing: 1px; cursor: pointer; text-align: center; transition: all 0.15s; user-select: none; }
+  .score-btn-opt:hover { border-color: var(--accent); color: var(--accent); }
+  .score-btn-opt.selected-win { border-color: var(--accent); background: rgba(232,255,71,0.15); color: var(--accent); }
+  .score-btn-opt.selected-draw { border-color: var(--accent2); background: rgba(255,107,53,0.15); color: var(--accent2); }
+  .score-btn-opt.locked { cursor: default; }
+  .btn-confirm { width: 100%; margin-top: 12px; padding: 12px; background: var(--accent); color: #000; border: none; border-radius: 8px; font-family: 'Bebas Neue', sans-serif; font-size: 18px; letter-spacing: 2px; cursor: pointer; transition: opacity 0.15s; }
+  .btn-confirm:hover:not(:disabled) { opacity: 0.85; }
+  .btn-confirm.confirmed { background: var(--green); cursor: default; }
+  .btn-confirm:disabled { opacity: 0.3; cursor: not-allowed; }
+  .btn-next-round { width: 100%; padding: 16px; background: var(--accent2); color: #fff; border: none; border-radius: 10px; font-family: 'Bebas Neue', sans-serif; font-size: 22px; letter-spacing: 3px; cursor: pointer; margin-top: 8px; transition: opacity 0.15s; }
+  .btn-next-round:hover:not(:disabled) { opacity: 0.85; }
+  .btn-next-round:disabled { opacity: 0.3; cursor: not-allowed; }
+
+  /* Bottom nav */
+  .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: var(--surface); border-top: 1px solid var(--border); display: flex; z-index: 200; }
+  .nav-btn { flex: 1; padding: 14px; background: none; border: none; color: var(--muted); font-family: 'DM Sans', sans-serif; font-size: 12px; letter-spacing: 2px; text-transform: uppercase; cursor: pointer; transition: color 0.15s; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .nav-btn.active { color: var(--accent); }
+  .nav-icon { font-size: 20px; }
+
+  /* FINAL */
+  #final { align-items: center; justify-content: center; text-align: center; padding: 40px 20px; background: radial-gradient(ellipse at 50% 30%, #1a2010 0%, var(--bg) 70%); }
+  .trophy { font-size: 80px; margin-bottom: 20px; }
+  .final-title { font-family: 'Bebas Neue', sans-serif; font-size: 48px; letter-spacing: 6px; color: var(--accent); margin-bottom: 30px; }
+  .final-podium { display: flex; align-items: flex-end; justify-content: center; gap: 12px; margin-bottom: 24px; }
+  .podium-item { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 16px 20px; min-width: 110px; }
+  .podium-item.p1 { border-color: var(--accent); padding-bottom: 28px; }
+  .podium-item.p2 { border-color: #888; }
+  .podium-item.p3 { border-color: #a0522d; }
+  .podium-pos { font-family: 'Bebas Neue', sans-serif; font-size: 36px; color: var(--muted); }
+  .podium-item.p1 .podium-pos { color: var(--accent); }
+  .podium-name { font-size: 14px; font-weight: 600; margin: 4px 0; }
+  .podium-stat { font-family: 'Bebas Neue', sans-serif; font-size: 18px; color: var(--accent2); }
+  .btn-restart { padding: 14px 40px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; color: var(--text); font-family: 'Bebas Neue', sans-serif; font-size: 20px; letter-spacing: 3px; cursor: pointer; transition: border-color 0.2s; margin-top: 8px; }
+  .btn-restart:hover { border-color: var(--accent); }
+
+  @media (max-width: 600px) {
+    .players-grid { grid-template-columns: repeat(2, 1fr); }
+    .settings-row { flex-direction: column; }
+  }
+</style>
+</head>
+<body>
+
+<!-- SETUP -->
+<div id="setup" class="screen active">
+  <div class="setup-container">
+    <div class="logo">MEXI<span>CANO</span></div>
+    <div class="subtitle">Padel Tournament Manager · 16 Jucători</div>
+    <div class="section-label">Jucători</div>
+    <div class="players-grid" id="playersGrid"></div>
+    <div class="settings-row">
+      <div class="setting-box">
+        <label>Număr runde</label>
+        <input type="number" id="numRounds" value="7" min="1" max="20">
+      </div>
+    </div>
+    <button class="btn-start" onclick="startTournament()">ÎNCEPE TURNEUL</button>
+  </div>
+</div>
+
+<!-- TV -->
+<div id="tv" class="screen">
+  <div class="tv-clock-bar">
+    <div class="tv-clock" id="tvClock">00:00:00</div>
+  </div>
+  <div class="tv-header">
+    <div class="tv-logo">MEXICANO PADEL</div>
+    <div id="tvRoundBadge" class="tv-round-badge">RUNDA 1</div>
+  </div>
+  <div class="tv-body">
+    <div class="tv-standings" id="tvStandingsPanel">
+      <div class="tv-section-title">CLASAMENT</div>
+      <div class="standings-header">
+        <div class="sh-pos"></div>
+        <div class="sh-name">Jucător</div>
+        <div class="sh-col">VIC</div>
+        <div class="sh-col">GAM</div>
+      </div>
+      <div id="tvStandings"></div>
+    </div>
+    <div class="tv-courts" id="tvCourts"></div>
+  </div>
+</div>
+
+<!-- ADMIN -->
+<div id="admin" class="screen">
+  <div class="admin-header">
+    <div class="admin-title">ADMIN</div>
+    <div class="admin-round" id="adminRoundLabel">Runda 1 / 7</div>
+  </div>
+  <div class="admin-body" id="adminBody"></div>
+  <div style="padding: 0 16px;">
+    <button class="btn-next-round" id="btnNextRound" onclick="nextRound()" disabled>
+      RUNDA URMĂTOARE →
+    </button>
+  </div>
+</div>
+
+<!-- FINAL -->
+<div id="final" class="screen">
+  <div class="trophy">🏆</div>
+  <div class="final-title">REZULTATE FINALE</div>
+  <div class="final-podium" id="finalPodium"></div>
+  <div id="finalFull" style="max-width:420px;width:100%;margin-bottom:24px;"></div>
+  <button class="btn-restart" onclick="restart()">TURNEU NOU</button>
+</div>
+
+<!-- Bottom Nav -->
+<div class="bottom-nav" id="bottomNav" style="display:none">
+  <button class="nav-btn active" id="navTV" onclick="showView('tv')">
+    <span class="nav-icon">📺</span>TV
+  </button>
+  <button class="nav-btn" id="navAdmin" onclick="showView('admin')">
+    <span class="nav-icon">📱</span>ADMIN
+  </button>
+</div>
+
+<script>
+// Scoruri posibile [echipa1, echipa2]
+const SCORES = [[4,0],[3,1],[2,2],[1,3],[0,4]];
+
+let state = {
+  players: [],
+  numRounds: 7,
+  currentRound: 1,
+  rounds: [],
+  standings: [], // [{idx, wins, games}]  wins poate fi 0.5
+  pendingScores: [null, null, null, null],
+  confirmed: [false, false, false, false],
+};
+
+// SETUP
+(function initSetup() {
+  const grid = document.getElementById('playersGrid');
+  const defaults = ['Alex','Bogdan','Cristi','Dan','Elena','Florin','Geo','Horia',
+                    'Ion','Jana','Kris','Laura','Mihai','Nicu','Oana','Petre'];
+  for (let i = 0; i < 16; i++) {
+    const col = document.createElement('div');
+    col.innerHTML = `
+      <div class="player-num">J${i+1}</div>
+      <input class="player-input" id="p${i}" type="text" placeholder="${defaults[i]}" value="${defaults[i]}">
+    `;
+    grid.appendChild(col);
+  }
+})();
+
+function startTournament() {
+  const players = [];
+  for (let i = 0; i < 16; i++) {
+    const val = document.getElementById('p' + i).value.trim();
+    players.push(val || 'J' + (i+1));
+  }
+  state.players = players;
+  state.numRounds = parseInt(document.getElementById('numRounds').value) || 7;
+  state.currentRound = 1;
+  state.standings = players.map((_, i) => ({ idx: i, wins: 0, games: 0 }));
+  state.rounds = [];
+  generateRound();
+  document.getElementById('bottomNav').style.display = 'flex';
+  showView('tv');
+}
+
+// MEXICANO PAIRING
+function generateRound() {
+  let order;
+  if (state.rounds.length === 0) {
+    order = shuffle([...Array(16).keys()]);
+  } else {
+    const sorted = [...state.standings].sort((a, b) =>
+      b.wins !== a.wins ? b.wins - a.wins : b.games - a.games
+    );
+    order = sorted.map(s => s.idx);
+  }
+
+  // 4 grupe de 4: pozitiile 0+1 vs 2+3 pe fiecare teren
+  const matches = [];
+  for (let c = 0; c < 4; c++) {
+    const b = c * 4;
+    matches.push({
+      team1: [order[b], order[b+1]],
+      team2: [order[b+2], order[b+3]],
+      score1: null,
+      score2: null,
+    });
+  }
+
+  state.rounds.push({ matches });
+  state.pendingScores = [null, null, null, null];
+  state.confirmed = [false, false, false, false];
+  renderAll();
+}
+
+function shuffle(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+function sortedStandings() {
+  return [...state.standings].sort((a, b) =>
+    b.wins !== a.wins ? b.wins - a.wins : b.games - a.games
+  );
+}
+
+function fmtWins(w) {
+  return Number.isInteger(w) ? String(w) : w.toFixed(1);
+}
+
+// RENDER
+function renderAll() {
+  renderTV();
+  renderAdmin();
+}
+
+function renderTV() {
+  const round = state.rounds[state.currentRound - 1];
+  document.getElementById('tvRoundBadge').textContent = 'RUNDA ' + state.currentRound + ' / ' + state.numRounds;
+
+  // Clasament
+  const sorted = sortedStandings();
+  document.getElementById('tvStandings').innerHTML = sorted.map((s, i) => {
+    const rankClass = i === 0 ? 'rank-1' : i === 1 ? 'rank-2' : i === 2 ? 'rank-3' : '';
+    return `
+      <div class="standing-row ${rankClass}">
+        <div class="s-pos">${i+1}</div>
+        <div class="s-name">${state.players[s.idx]}</div>
+        <div class="s-wins">${fmtWins(s.wins)}</div>
+        <div class="s-games">${s.games}</div>
+      </div>
+    `;
+  }).join('');
+
+  // Terenuri
+  document.getElementById('tvCourts').innerHTML = round.matches.map((m, i) => {
+    const done = state.confirmed[i];
+    const pend = state.pendingScores[i];
+    let scoreText = 'ÎN JOC';
+    let scoreClass = 'pending';
+    if (done && m.score1 !== null) {
+      scoreText = m.score1 + ' — ' + m.score2;
+      scoreClass = m.score1 === m.score2 ? 'draw' : 'win';
+    } else if (pend) {
+      scoreText = pend.s1 + ' — ' + pend.s2;
+      scoreClass = pend.s1 === pend.s2 ? 'draw' : 'win';
+    }
+    return `
+      <div class="court-card">
+        <div class="court-label">TEREN ${i+1}</div>
+        <div class="court-matchup">
+          <div class="court-team">
+            <div class="team-names">${state.players[m.team1[0]]}<br>${state.players[m.team1[1]]}</div>
+          </div>
+          <div class="court-center">
+            <div class="court-vs">VS</div>
+            <div class="court-score-tv ${scoreClass}">${scoreText}</div>
+          </div>
+          <div class="court-team">
+            <div class="team-names">${state.players[m.team2[0]]}<br>${state.players[m.team2[1]]}</div>
+          </div>
+        </div>
+        <div class="court-status ${done ? 'done' : ''}">
+          ${done ? '✓ FINALIZAT' : '● ÎN JOC'}
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function renderAdmin() {
+  const round = state.rounds[state.currentRound - 1];
+  document.getElementById('adminRoundLabel').textContent =
+    'Runda ' + state.currentRound + ' / ' + state.numRounds;
+
+  document.getElementById('adminBody').innerHTML = round.matches.map((m, i) => {
+    const confirmed = state.confirmed[i];
+    const pending = state.pendingScores[i];
+
+    const scoreHTML = SCORES.map(([s1, s2]) => {
+      let cls = '';
+      const isPending = pending && pending.s1 === s1 && pending.s2 === s2;
+      const isConfirmed = confirmed && m.score1 === s1 && m.score2 === s2;
+      if (isPending || isConfirmed) {
+        cls = s1 === s2 ? 'selected-draw' : 'selected-win';
+      }
+      if (confirmed) cls += ' locked';
+      const onclick = confirmed ? '' : `onclick="selectScore(${i},${s1},${s2})"`;
+      return `<div class="score-btn-opt ${cls}" ${onclick}>${s1}–${s2}</div>`;
+    }).join('');
+
+    const st = (idx) => state.standings.find(x => x.idx === idx);
+    const statLine = (idx) => {
+      const s = st(idx);
+      return fmtWins(s.wins) + 'V · ' + s.games + 'G';
+    };
+
+    const canConfirm = !confirmed && pending !== null;
+
+    return `
+      <div class="match-card">
+        <div class="match-court-label">TEREN ${i+1}</div>
+        <div class="match-teams-row">
+          <div class="match-team-block">
+            <div class="match-team-names">${state.players[m.team1[0]]}<br>${state.players[m.team1[1]]}</div>
+            <div class="match-team-stats">${statLine(m.team1[0])} &nbsp;/&nbsp; ${statLine(m.team1[1])}</div>
+          </div>
+          <div class="match-vs">VS</div>
+          <div class="match-team-block">
+            <div class="match-team-names">${state.players[m.team2[0]]}<br>${state.players[m.team2[1]]}</div>
+            <div class="match-team-stats">${statLine(m.team2[0])} &nbsp;/&nbsp; ${statLine(m.team2[1])}</div>
+          </div>
+        </div>
+        <div class="score-options">${scoreHTML}</div>
+        <button class="btn-confirm ${confirmed ? 'confirmed' : ''}"
+          onclick="confirmMatch(${i})"
+          ${canConfirm ? '' : 'disabled'}>
+          ${confirmed ? '✓ CONFIRMAT' : 'CONFIRMĂ'}
+        </button>
+      </div>
+    `;
+  }).join('');
+
+  const allDone = state.confirmed.every(Boolean);
+  const isLast = state.currentRound >= state.numRounds;
+  const btn = document.getElementById('btnNextRound');
+  btn.disabled = !allDone;
+  btn.textContent = isLast ? 'FINAL TURNEU 🏆' : 'RUNDA URMĂTOARE →';
+}
+
+function selectScore(matchIdx, s1, s2) {
+  if (state.confirmed[matchIdx]) return;
+  state.pendingScores[matchIdx] = { s1, s2 };
+  renderAll();
+}
+
+function confirmMatch(matchIdx) {
+  const pending = state.pendingScores[matchIdx];
+  if (!pending || state.confirmed[matchIdx]) return;
+
+  const m = state.rounds[state.currentRound - 1].matches[matchIdx];
+  m.score1 = pending.s1;
+  m.score2 = pending.s2;
+
+  const s1 = pending.s1, s2 = pending.s2;
+  let w1, w2;
+  if (s1 > s2)      { w1 = 1;   w2 = 0; }
+  else if (s2 > s1) { w1 = 0;   w2 = 1; }
+  else              { w1 = 0.5; w2 = 0.5; }
+
+  m.team1.forEach(p => { const s = state.standings.find(x => x.idx === p); s.wins += w1; s.games += s1; });
+  m.team2.forEach(p => { const s = state.standings.find(x => x.idx === p); s.wins += w2; s.games += s2; });
+
+  state.confirmed[matchIdx] = true;
+  renderAll();
+}
+
+function nextRound() {
+  if (state.currentRound >= state.numRounds) { showFinal(); return; }
+  state.currentRound++;
+  generateRound();
+}
+
+// FINAL
+function showFinal() {
+  document.getElementById('bottomNav').style.display = 'none';
+  showScreen('final');
+
+  const sorted = sortedStandings();
+
+  // Podium vizual: 2, 1, 3
+  const podiumOrder = [sorted[1], sorted[0], sorted[2]];
+  const classes = ['p2','p1','p3'];
+  const medals = ['🥈','🥇','🥉'];
+  const positions = [2, 1, 3];
+  document.getElementById('finalPodium').innerHTML = podiumOrder.map((s, i) => `
+    <div class="podium-item ${classes[i]}">
+      <div style="font-size:26px">${medals[i]}</div>
+      <div class="podium-pos">${positions[i]}</div>
+      <div class="podium-name">${state.players[s.idx]}</div>
+      <div class="podium-stat">${fmtWins(s.wins)}V · ${s.games}G</div>
+    </div>
+  `).join('');
+
+  document.getElementById('finalFull').innerHTML = `
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden;">
+      <div style="display:flex;gap:12px;padding:10px 16px;border-bottom:1px solid var(--border);">
+        <div style="width:28px"></div>
+        <div style="flex:1;font-size:10px;color:var(--muted);letter-spacing:2px;text-transform:uppercase">Jucător</div>
+        <div style="min-width:44px;text-align:right;font-size:10px;color:var(--muted);letter-spacing:2px">VIC</div>
+        <div style="min-width:44px;text-align:right;font-size:10px;color:var(--muted);letter-spacing:2px">GAM</div>
+      </div>
+      ${sorted.map((s, i) => `
+        <div style="display:flex;align-items:center;gap:12px;padding:11px 16px;${i < sorted.length-1 ? 'border-bottom:1px solid var(--border)' : ''}">
+          <div style="font-family:'Bebas Neue',sans-serif;font-size:20px;color:var(--muted);width:28px;text-align:center">${i+1}</div>
+          <div style="flex:1;font-size:14px;font-weight:500">${state.players[s.idx]}</div>
+          <div style="font-family:'Bebas Neue',sans-serif;font-size:20px;color:var(--accent);min-width:44px;text-align:right">${fmtWins(s.wins)}</div>
+          <div style="font-family:'Bebas Neue',sans-serif;font-size:20px;color:var(--muted);min-width:44px;text-align:right">${s.games}</div>
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+
+function restart() {
+  state = { players:[], numRounds:7, currentRound:1, rounds:[], standings:[], pendingScores:[], confirmed:[] };
+  showScreen('setup');
+}
+
+function showView(view) {
+  ['tv','admin'].forEach(v => document.getElementById(v).classList.toggle('active', v === view));
+  document.getElementById('navTV').classList.toggle('active', view === 'tv');
+  document.getElementById('navAdmin').classList.toggle('active', view === 'admin');
+}
+
+function showScreen(id) {
+  ['setup','tv','admin','final'].forEach(s => document.getElementById(s).classList.toggle('active', s === id));
+}
+
+// CLOCK
+function updateClock() {
+  const now = new Date();
+  const h = String(now.getHours()).padStart(2, '0');
+  const m = String(now.getMinutes()).padStart(2, '0');
+  const s = String(now.getSeconds()).padStart(2, '0');
+  const el = document.getElementById('tvClock');
+  if (el) el.textContent = h + ':' + m + ':' + s;
+}
+updateClock();
+setInterval(updateClock, 1000);
+</script>
+</body>
+</html>
